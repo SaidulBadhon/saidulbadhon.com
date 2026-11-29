@@ -1,17 +1,28 @@
 #!/usr/bin/env node
 // make-cover.mjs — the blog's 2048×1152 cover image, from a JSON spec.
 //
-// Matches the existing covers: light gradient ground, a letter-spaced kicker,
-// a big two-colour headline on the left, a legend + source note at the bottom
-// left, and a simple bar chart on the right (value labels on top, category
-// labels below, an optional dashed "delta" arrow between two bars).
-// Rendered as SVG with sharp (already in the repo's node_modules), written as
-// .webp. Run from the repo root.
+// Two modes. Pick the art direction first (references/blog-post.md § Cover), then the mode:
+//
+// 1. Bespoke (most covers): you hand-write the cover as a 2048×1152 SVG and this renders it.
+//      { "out": "content/blogs/<slug>/<name>.webp", "svg": "content/blogs/<slug>/<name>.svg" }
+//    Keep the .svg next to the .webp as the editable source.
+//
+// 2. Chart card (only when one comparison IS the story; see the rotation rule): a
+//    letter-spaced kicker, a big two-colour headline on the left, a legend + source
+//    note at the bottom left, and a bar chart on the right (value labels on top,
+//    category labels below, an optional dashed "delta" arrow between two bars).
+//    "ground" picks the background: "paper" (the default warm gradient), "cream",
+//    or "ink" (dark, light text). Don't reuse the previous chart card's ground.
+//
+// Rendered with sharp (already in the repo's node_modules), written as .webp.
+// Run from the repo root, then compare it with recent covers:
 //
 //   node .claude/skills/new-post/scripts/make-cover.mjs cover.json
+//   node .claude/skills/new-post/scripts/cover-sheet.mjs content/blogs/<slug>/<name>.webp
 //
-// cover.json:
+// chart-card cover.json:
 // {
+//   "ground": "paper",                                        // optional: paper | cream | ink
 //   "out": "content/blogs/<slug>/<name>.webp",
 //   "kicker": "CHATGPT PRO $200 — IT'S BACK",
 //   "headline": [ { "text": "Same $200.", "tone": "ink" }, { "text": "Half the", "tone": "accent" }, { "text": "usage.", "tone": "accent" } ],
@@ -32,9 +43,27 @@ import sharp from "sharp";
 const spec = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const W = 2048;
 const H = 1152;
-const INK = "#111827";
+
+if (spec.svg) {
+  const out = resolve(spec.out);
+  mkdirSync(dirname(out), { recursive: true });
+  // density 72 keeps 1 SVG unit = 1 px; the SVG must be 2048×1152.
+  const { width, height } = await sharp(readFileSync(spec.svg), { density: 72 }).webp({ quality: 90 }).toFile(out);
+  if (width !== W || height !== H) console.warn(`! ${spec.svg} is ${width}×${height}, not ${W}×${H}`);
+  console.log(`✓ cover → ${spec.out} (${width}×${height}) from ${spec.svg}`);
+  process.exit(0);
+}
+
+const GROUNDS = {
+  paper: { bg: `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e9e6"/><stop offset="0.45" stop-color="#efece6"/><stop offset="1" stop-color="#e9e7f1"/></linearGradient>`, fill: "url(#g)", ink: "#111827", muted: "#4b5563", kicker: "#6b7280", axis: "#d1d5db" },
+  cream: { bg: "", fill: "#f4efe3", ink: "#1b1a17", muted: "#5f574a", kicker: "#8c8270", axis: "#d8cfbd" },
+  ink: { bg: `<radialGradient id="g" cx="0.3" cy="0.2" r="1"><stop offset="0" stop-color="#1d2130"/><stop offset="1" stop-color="#0d0f14"/></radialGradient>`, fill: "url(#g)", ink: "#f3f4f6", muted: "#9ca3af", kicker: "#8b93a1", axis: "#374151" },
+};
+const ground = GROUNDS[spec.ground ?? "paper"];
+if (!ground) throw new Error(`ground must be one of ${Object.keys(GROUNDS).join(", ")}`);
+const INK = ground.ink;
 const ACCENT = spec.accent ?? "#de4a3f";
-const MUTED = "#4b5563";
+const MUTED = ground.muted;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const FONT = "Segoe UI, Inter, Helvetica, Arial, sans-serif";
 
@@ -81,7 +110,7 @@ const barsSvg = barGeo
 <text x="${b.cx.toFixed(1)}" y="${base + 58}" text-anchor="middle" font-family="${FONT}" font-size="34" fill="${MUTED}">${esc(b.label)}</text>`,
   )
   .join("\n");
-const axis = `<line x1="1150" y1="${base + 2}" x2="1880" y2="${base + 2}" stroke="#d1d5db" stroke-width="3"/>`;
+const axis = `<line x1="1150" y1="${base + 2}" x2="1880" y2="${base + 2}" stroke="${ground.axis}" stroke-width="3"/>`;
 
 let deltaSvg = "";
 if (spec.delta && barGeo[spec.delta.from] && barGeo[spec.delta.to]) {
@@ -102,13 +131,9 @@ if (spec.barNote && barGeo[spec.barNote.bar]) {
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs>
-  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#f3e9e6"/><stop offset="0.45" stop-color="#efece6"/><stop offset="1" stop-color="#e9e7f1"/>
-  </linearGradient>
-</defs>
-<rect width="${W}" height="${H}" fill="url(#g)"/>
-<text x="150" y="210" font-family="${FONT}" font-size="36" font-weight="600" letter-spacing="9" fill="#6b7280">${esc(spec.kicker ?? "")}</text>
+<defs>${ground.bg}</defs>
+<rect width="${W}" height="${H}" fill="${ground.fill}"/>
+<text x="150" y="210" font-family="${FONT}" font-size="36" font-weight="600" letter-spacing="9" fill="${ground.kicker}">${esc(spec.kicker ?? "")}</text>
 ${headline}
 ${legend}
 ${note}
