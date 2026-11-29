@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1152" viewBox="0 0 2048 1152">
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f6f1e6"/><stop offset="1" stop-color="#ece4d3"/>
+  </linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.09 0"/>
+  </filter>
+  <filter id="card" x="-20%" y="-20%" width="140%" height="150%">
+    <feDropShadow dx="10" dy="28" stdDeviation="24" flood-color="#3b3222" flood-opacity="0.28"/>
+  </filter>
+</defs>
+<rect width="2048" height="1152" fill="url(#paper)"/>
+<rect width="2048" height="1152" filter="url(#grain)"/>
+
+<!-- left: editorial headline -->
+<text x="150" y="250" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="9" fill="#8c8270">GITHUB SECURITY · A FOLLOW-UP</text>
+<g font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="116" fill="#1b1a17">
+  <text x="146" y="420">The alert</text>
+  <text x="146" y="548">I needed was</text>
+  <text x="146" y="676">just a</text>
+  <text x="146" y="804" fill="#d63a2f" font-style="italic">file name.</text>
+</g>
+<line x1="150" y1="900" x2="300" y2="900" stroke="#1b1a17" stroke-width="5"/>
+<text x="150" y="962" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" fill="#5f574a">A .env sat in a public repo for three years.</text>
+<text x="150" y="1008" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" fill="#5f574a">Secret scanning never said a word.</text>
+
+<!-- right: the actual file tree, slightly tilted -->
+<g transform="rotate(3 1500 560)" filter="url(#card)">
+  <rect x="1080" y="250" width="840" height="620" rx="26" fill="#15171c"/>
+  <rect x="1080" y="250" width="840" height="74" rx="26" fill="#22262e"/>
+  <rect x="1080" y="296" width="840" height="28" fill="#22262e"/>
+  <circle cx="1124" cy="287" r="11" fill="#ff5f57"/><circle cx="1160" cy="287" r="11" fill="#febc2e"/><circle cx="1196" cy="287" r="11" fill="#28c840"/>
+  <text x="1500" y="297" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="26" fill="#8b93a1">dokan-gg-api</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="54">
+    <text x="1140" y="418" fill="#c9d1d9">dokan-gg-api/</text>
+    <rect x="1112" y="452" width="776" height="82" rx="12" fill="#2a1e1e"/>
+    <text x="1140" y="512" fill="#6e7681">├── <tspan fill="#ffffff" font-weight="700">.env</tspan></text>
+    <text x="1140" y="606" fill="#8b93a1">├── .gitignore</text>
+    <text x="1140" y="700" fill="#4d545e">└── …</text>
+  </g>
+  <line x1="1112" y1="760" x2="1888" y2="760" stroke="#2a2f37" stroke-width="2"/>
+  <text x="1140" y="822" font-family="Menlo, Consolas, monospace" font-size="27" fill="#6e7681">last commit "dfsggfds" · 3 years ago</text>
+</g>
+
+<!-- red marker circle around .env (drawn on the paper layer, over the card) -->
+<path d="M 1296 455 C 1380 432, 1512 446, 1530 492 C 1548 540, 1430 566, 1336 560 C 1258 555, 1214 532, 1226 498 C 1238 466, 1300 446, 1372 444"
+      fill="none" stroke="#e0392d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" transform="rotate(3 1500 560)"/>
+<!-- handwritten note -->
+<path d="M 1700 975 C 1800 880, 1790 660, 1560 566" fill="none" stroke="#e0392d" stroke-width="6" stroke-linecap="round"/>
+<path d="M 1574 600 L 1556 565 L 1595 556" fill="none" stroke="#e0392d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1420" y="1062" font-family="SignPainter, 'Bradley Hand', 'Marker Felt', cursive" font-size="84" fill="#e0392d" transform="rotate(-4 1650 1040)">no alert. ever.</text>
+</svg>

@@ -25,8 +25,9 @@ Follow `references/blog-post.md`. In short:
 1. Research: verify every number the user gave, find primary sources (WebSearch/WebFetch),
    collect the links the post will cite. Never invent a figure; if data is missing, say so.
 2. Write `content/blogs/<slug>.mdx` in the user's voice (read 2 recent posts first),
-   charts in `content/charts/<slug>.tsx` using `components/charts/`, a cover via
-   `scripts/make-cover.mjs`, and a "note on sources" footer.
+   charts in `content/charts/<slug>.tsx` using `components/charts/`, a cover (a new picture
+   every time, in a direction the last two posts didn't use: `references/blog-post.md` § Cover,
+   rendered with `scripts/make-cover.mjs`), and a "note on sources" footer.
 3. Verify: `npm run typecheck` passes and `npx eslint actions components content context lib src` has no errors; open the post on the dev server
    (`npm run dev`, /blogs/<slug>) and check it renders, charts included.
 4. **Check-in:** summarise the post (title, thesis, sections, charts, cover) and ask

@@ -5,6 +5,7 @@ date: 2026-11-29
 tags: [Security, GitHub, Jutsu]
 draft: false
 cover: github-file-name-alert.webp
+coverStyle: editorial-artifact
 ---
 
 import Image from "next/image";
@@ -15,11 +16,11 @@ import { AtAGlance, AttackReposChart } from "@/content/charts/the-github-alert-i
 <figure>
   <Image
     src={cover}
-    alt="The words The alert I needed was just a file name, beside a bar chart: of the secrets GitGuardian found valid on public GitHub in 2022, 64% still worked when retested in January 2026"
+    alt="The words The alert I needed was just a file name, beside the dokan-gg-api file tree with .env circled in red marker, the last commit dfsggfds from three years ago, and a handwritten note: no alert. ever."
     sizes="(min-width: 768px) 768px, 100vw"
     placeholder="blur"
   />
-  <figcaption>Secrets found valid in 2022 and retested in January 2026. Source: GitGuardian.</figcaption>
+  <figcaption>The repository from my September post: the .env was right there in the file list.</figcaption>
 </figure>
 
 In September I wrote about [the `.env` file that sat on my public GitHub for three years](/blogs/env-file-on-github-for-three-years). It held the production database password, a SendGrid key, an AWS key and the Google OAuth secret. Secret scanning was switched on for that repository, and so was push protection. When I finally opened the list of secret scanning alerts, it was empty.

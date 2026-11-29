@@ -29,6 +29,7 @@ date: YYYY-MM-DD
 tags: [AI, OpenAI, Claude]
 draft: false
 cover: <cover-file>.webp
+coverStyle: <cover direction, see § Cover>
 ---
 
 import Image from "next/image";
@@ -71,13 +72,69 @@ they support.
 - 2–4 charts per post is typical: the at-a-glance tiles plus the comparisons that carry the argument.
 - Only leave a placeholder where data genuinely doesn't exist yet, as a draft `Callout`.
 
-## Cover (always)
+## Cover (always): a new picture every time
 
-2048×1152 `.webp` in `content/blogs/<slug>/`, made with `scripts/make-cover.mjs` from a JSON spec:
-a kicker (CAPS, the topic), a 2–3 line headline (first line ink, punchline in accent red), a legend +
-a one-line source note, and a 2–4 bar chart of the post's key number (with a `delta` arrow when the
-story is a change). Look at the result (Read the .webp) before using it. Set `cover:` in the
-frontmatter and add the `<figure>` at the top.
+2048×1152 `.webp` in `content/blogs/<slug>/` (the blog list shows it at 16:9, anchored top-left,
+so nothing important goes in the bottom-right corner). Until November 2026 almost every cover was
+the same chart card (kicker, two-colour headline, bar chart on a beige gradient), and the blog
+list looked like one post repeated. The voice stays the same from post to post. The picture
+should not.
+
+### 1. Find the picture before you draw
+
+Write one sentence that is only true of this post: the concrete artifact, number or moment from
+the story. Not "AI pricing", but "a receipt where the tokens line is longer than the paper". If
+the sentence would fit another post, keep looking. Good sources: a real screenshot, a file, a
+price tag, an email, a terminal line, a calendar date, a quote someone actually said.
+
+### 2. Pick a direction the last two covers did not use
+
+Run `node .claude/skills/new-post/scripts/cover-sheet.mjs <your cover>` once a draft exists. It
+prints the recent posts' `coverStyle:` and puts yours next to their covers. Use a direction
+neither of the last 2 posts used, and a different ground from the previous post. Record yours in
+the front matter as `coverStyle: <direction>` (the site ignores the field; the sheet reads it).
+
+| Direction | What it looks like | Good for |
+| --- | --- | --- |
+| `editorial-artifact` | Serif headline on the left; on the right, a real artifact from the story (file tree, receipt, email, terminal, price tag), annotated in red marker | Personal stories, incidents, product details |
+| `big-number` | One number set huge (600 px or more) and cropped by the frame, the headline small beside it | Prices, benchmarks, a single striking stat |
+| `screenshot-crop` | An extreme crop of a real screenshot, with marker circles, arrows and a handwritten note | "Look at this" posts, bugs, UI changes |
+| `type-manifesto` | Headline only, very large, on a strong ground (ink or accent red), with one strike-through or underline | Opinion pieces, verdicts |
+| `object-pair` | Two physical objects side by side (two price tags, two receipts, two keys) instead of bars | Comparisons, old vs new |
+| `illustration` | A drawn object or scene as a metaphor | Essays, launches |
+| `chart-card` | The `make-cover.mjs` chart layout | Only when one comparison IS the story. At most 1 in 4 covers, and change its `ground` |
+
+Grounds: warm paper (`#f6f1e6` to `#ece4d3`, with grain), cream (`#f4efe3`), ink (`#0d0f14`
+to `#1d2130`), accent red (`#de4a3f`), and blue (`#2a78d6`). Type: Georgia bold for editorial
+headlines, a heavy sans (Helvetica Neue, weight 800 to 900) for posters and manifestos, Menlo for
+artifacts and code, SignPainter for handwritten marker notes. Marker red is `#e0392d`.
+
+### 3. Make it
+
+- Most covers are bespoke: write `content/blogs/<slug>/<name>.svg` (2048×1152) and render it
+  with `make-cover.mjs` and `{ "out": "...webp", "svg": "...svg" }`. Keep the `.svg` next to the
+  `.webp` so it can be edited.
+- The chart card is still there: the same JSON as before, plus `"ground": "paper" | "cream" | "ink"`.
+- One focal point. A headline of 2 to 4 short lines, with the punchline in the accent colour or
+  italic. Real details beat decoration: a real repo name, a real commit message, a real price.
+- Film grain helps paper grounds: `<feTurbulence type="fractalNoise" baseFrequency="0.9">`
+  through an `feColorMatrix` at about 0.09 alpha, on a full-size rect.
+- Never invent a fact for the picture. Every word and number on the cover must be true and
+  appear in the post or its sources.
+
+Worked example: `the-github-alert-i-needed-was-a-file-name/github-file-name-alert.svg`
+(`editorial-artifact` on warm paper: the serif headline "The alert I needed was just a file
+name.", the real `dokan-gg-api` file tree with `.env` circled in red marker, the real last commit
+`"dfsggfds" · 3 years ago`, and the handwritten "no alert. ever.").
+
+### 4. Check it
+
+- Read the `.webp`, then look at it again at thumbnail size (about 450 px wide): the headline
+  reads, and the picture is one idea.
+- Run `cover-sheet.mjs`. If it looks like a sibling of a recent cover (same layout, same ground,
+  same kind of picture), change the direction or the ground.
+- Set `cover:` and `coverStyle:` in the front matter and add the `<figure>` at the top, with alt
+  text that gives the cover's words and what the picture shows.
 
 ## Verify before the check-in
 
