@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1152" viewBox="0 0 2048 1152">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d0f14"/>
+      <stop offset="1" stop-color="#1d2130"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0"/>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="2048" height="1152" fill="url(#ink)"/>
+  <rect width="2048" height="1152" filter="url(#grain)"/>
+
+  <!-- Headline, top left -->
+  <text x="120" y="190" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="92" fill="#f4efe3" letter-spacing="-1.5">Couldn&#8217;t afford the first one.</text>
+  <text x="120" y="300" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="92" fill="#de4a3f" letter-spacing="-1.5">Paid the second.</text>
+
+  <!-- Left tag: one 24/7 security seat -->
+  <g transform="translate(150 430) rotate(-4)" filter="url(#shadow)">
+    <path d="M 0 60 L 60 0 L 760 0 Q 780 0 780 20 L 780 520 Q 780 540 760 540 L 60 540 L 0 480 Z" fill="#f4efe3"/>
+    <circle cx="70" cy="270" r="22" fill="#1d2130"/>
+    <path d="M 70 270 C 10 250, -60 200, -110 140" stroke="#b6bcc6" stroke-width="5" fill="none"/>
+    <text x="130" y="120" font-family="Menlo, monospace" font-size="34" fill="#4b5563" letter-spacing="3">ONE SECURITY SEAT, 24/7</text>
+    <line x1="130" y1="150" x2="720" y2="150" stroke="#d1d5db" stroke-width="3" stroke-dasharray="10 10"/>
+    <text x="130" y="320" font-family="Georgia, serif" font-weight="700" font-size="122" fill="#111827" letter-spacing="-2">$542,556</text>
+    <text x="130" y="400" font-family="Menlo, monospace" font-size="34" fill="#4b5563">a year, wages only</text>
+    <text x="130" y="455" font-family="Menlo, monospace" font-size="30" fill="#6b7280">4.2 analysts x $129,180</text>
+  </g>
+
+  <!-- Right tag: what skipping it cost -->
+  <g transform="translate(1060 470) rotate(3)" filter="url(#shadow)">
+    <path d="M 0 60 L 60 0 L 760 0 Q 780 0 780 20 L 780 480 Q 780 500 760 500 L 60 500 L 0 440 Z" fill="#de4a3f"/>
+    <circle cx="70" cy="250" r="22" fill="#1d2130"/>
+    <path d="M 70 250 C 10 230, -60 180, -110 120" stroke="#b6bcc6" stroke-width="5" fill="none"/>
+    <text x="130" y="120" font-family="Menlo, monospace" font-size="34" fill="#fde8e4" letter-spacing="3">WHAT SKIPPING IT COST</text>
+    <line x1="130" y1="150" x2="720" y2="150" stroke="#f4b3a9" stroke-width="3" stroke-dasharray="10 10"/>
+    <text x="130" y="310" font-family="Georgia, serif" font-weight="700" font-size="88" fill="#ffffff" letter-spacing="-2">$100k&#8211;200k</text>
+    <text x="130" y="390" font-family="Menlo, monospace" font-size="34" fill="#fde8e4">the startup in</text>
+    <text x="130" y="438" font-family="Menlo, monospace" font-size="34" fill="#fde8e4">this story</text>
+  </g>
+</svg>

@@ -1,0 +1,154 @@
+---
+title: "The startup that couldn't afford security paid six figures anyway"
+description: A composite story of a small startup with an open Supabase table and an AWS key on public GitHub, what it ends up costing, what Jutsu would have flagged, and the checks I'd run this week.
+date: 2026-12-04
+tags: [Security, Startups, Supabase, Jutsu]
+draft: false
+cover: two-price-tags.webp
+coverStyle: object-pair
+---
+
+import Image from "next/image";
+import cover from "./the-startup-that-couldnt-afford-security/two-price-tags.webp";
+import rlsRule from "./the-startup-that-couldnt-afford-security/rls-rule.webp";
+import leakedKey from "./the-startup-that-couldnt-afford-security/leaked-key-checklist.webp";
+import newKey from "./the-startup-that-couldnt-afford-security/new-access-key-alert.webp";
+import { AtAGlance, SeatCostChart } from "@/content/charts/the-startup-that-couldnt-afford-security";
+
+<figure>
+  <Image
+    src={cover}
+    alt="Two price tags on a dark background. The left one reads: one security seat watched around the clock, $542,556 a year in wages. The right one reads: what skipping it cost, $100,000 to $200,000, the startup in this story. Above them: Couldn't afford the first one. Paid the second."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>The two numbers in this post. The first is arithmetic; the second is the bill in this composite story.</figcaption>
+</figure>
+
+In September I wrote about [the `.env` file that sat on my public GitHub for three years](/blogs/env-file-on-github-for-three-years). As far as I know, nobody ever used those keys. I got lucky.
+
+This post is about what not getting lucky looks like. **The startup in it is a composite, not one company.** I've taken mistakes that keep turning up at small companies and told them as one story, because that's how they tend to arrive: together. Every number about the outside world below has a source, and everything I say Jutsu does is checked against its code.
+
+<AtAGlance />
+
+## Two quiet mistakes
+
+Picture a small software startup: a few engineers, paying customers, and nobody whose job is security.
+
+One table in its Supabase database has row-level security switched off. Somebody created it in a hurry and meant to come back to it. An AWS access key sits in a public GitHub repository, in a commit nobody remembers. Neither feels urgent, because nothing has gone wrong yet.
+
+Neither mistake is rare. In 2025 a researcher scanned the homepages of 1,645 apps built with the AI app builder Lovable and found [170 of them with inadequate row-level security](https://mattpalmer.io/posts/statement-on-CVE-2025-48757/), which became CVE-2025-48757. And when Palo Alto Networks' Unit 42 published working AWS keys on GitHub as a test, attackers [found and used them within five minutes](https://unit42.paloaltonetworks.com/malicious-operations-of-exposed-iam-keys-cryptojacking/).
+
+## The money goes first
+
+It doesn't start with an alert. It starts with symptoms. A few customers report fraud they can't explain. The AWS bill jumps. The app goes down, and a customer the company was counting on walks away.
+
+Each has a dull explanation on its own. Fraud happens. Bills drift. Outages happen to everyone. Put together, they point at one thing: someone has a way in, and nobody at the company knows what it is. In this story, by the time anyone works it out, the losses add up to somewhere between $100,000 and $200,000.
+
+That's the expensive end for a company this size, but it isn't fantasy. Verizon's [2026 Breach Impact Study](https://www.verizon.com/business/resources/reports/2026-breach-impact-study-dbir.pdf), built from cyber-insurance claims, puts the typical case far lower: &ldquo;In the SMB segment, the impact median approximates a modest $38,000.&rdquo; It also warns that its figures are &ldquo;a potential floor – not a ceiling&rdquo;, because they count only what insurance paid.
+
+## Why it can't just call someone
+
+The sensible move is to bring in an incident response firm, or to hire someone. Here's the arithmetic that makes that hard for a small company.
+
+A week has 168 hours and a full-time job covers 40 of them, so keeping one security seat filled around the clock takes 4.2 people. The US Bureau of Labor Statistics puts the [median wage for an information security analyst at $129,180](https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm). One seat, watched day and night, is about $542,556 a year in wages alone.
+
+<SeatCostChart />
+
+That's the trap. The company that most needs someone watching is the one least able to hire them. If you want the longer version of that trade-off, Jutsu has a page comparing [an AI SOC, an MDR contract and an in-house team](https://jutsu.ai/compare/ai-soc-vs-mdr-vs-in-house-soc) for a 10 to 50 person company.
+
+## Three alerts would have explained it
+
+Full disclosure: I'm the lead engineer at [Jutsu](/projects/jutsu-ai), so weigh what follows with that in mind. This is the part I can speak to directly, because I've checked it against the code. If this startup had connected Supabase, GitHub and AWS to Jutsu, three alerts would have explained most of the story.
+
+**A table anyone could read.** Supabase's own security advisor reports tables without row-level security, Jutsu reads that advisor every hour, and it raises the finding as a high-severity alert. If you haven't used Supabase, this is the part to know. Your web app ships a public key to every visitor's browser, and that's by design. It is only safe because row-level security decides which rows that key may read. Without it, Supabase&rsquo;s [own docs](https://supabase.com/docs/guides/database/postgres/row-level-security) put it plainly: a table in an exposed schema &ldquo;is readable and writable by any role with a grant on it.&rdquo; On many projects, new tables in `public` get those grants automatically.
+
+<figure>
+  <Image
+    src={rlsRule}
+    alt="Jutsu's detection rules filtered on row level. The last row is Supabase Table Exposed Without Row Level Security, severity High, tactic Collection, for Supabase assets."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>
+    The rule behind the first alert, in Jutsu&rsquo;s rule list. This is the Demo Sandbox, which runs on simulated
+    data and has no Supabase project connected.
+  </figcaption>
+</figure>
+
+**A live AWS key in a public repository.** Jutsu raises an alert when GitHub's secret scanning reports a live credential, and on paid plans it also scans the repositories itself when they're first connected. The alert comes with a checklist in the order that matters.
+
+<figure>
+  <Image
+    src={leakedKey}
+    alt="Jutsu's leaked-credential checklist for a live AWS access key found in a GitHub repository: revoke or rotate it at the provider first, then close the GitHub alert, find where it lives, check the credential was not used, and enable push protection."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>
+    What a leaked AWS key alert looks like in Jutsu, from its Demo Sandbox (simulated data). Rotate first, because
+    closing the GitHub alert revokes nothing.
+  </figcaption>
+</figure>
+
+**Someone using that key.** A careful attacker's first move is to make sure they keep access after you rotate. In AWS that usually means a new access key. CloudTrail records it, and Jutsu raises &ldquo;New IAM access key created&rdquo;, with the address and whether it has been seen before.
+
+<figure>
+  <Image
+    src={newKey}
+    alt="A Jutsu alert titled New IAM access key created, from an address never seen for that user. Jutsu asks: Was this intended? The response panel shows two actions waiting for approval: deactivate AWS access keys and revoke AWS sessions."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>
+    A &ldquo;New IAM access key created&rdquo; alert in the Demo Sandbox (simulated data). Jutsu asks whether it was
+    intended and proposes deactivating the keys. Nothing runs until a person approves it.
+  </figcaption>
+</figure>
+
+None of these is exotic, and that's my point. An open table, a key on GitHub and a new key nobody asked for are the boring, common ones. Jutsu has rules for each of them on [Supabase](https://jutsu.ai/integrations/supabase), [GitHub](https://jutsu.ai/integrations/github-security-monitoring) and [AWS CloudTrail](https://jutsu.ai/integrations/aws-cloudtrail).
+
+## The fix is the cheap part
+
+Once you know what's wrong, the fix is a short list: write the policies, switch row-level security on, rotate the AWS key, delete the key the attacker made and take the repository private.
+
+I want to be straight about the limits, because they matter as much as the alerts:
+
+- Jutsu doesn't get money back. Nothing does that.
+- It doesn't watch cloud spend. A jump in the bill is something you notice yourself.
+- It doesn't see the queries run against a Supabase database, so it can't tell you which rows someone read. Supabase's own logs are where you go for that.
+- It proposes fixes, such as deactivating a key, and a person approves them. Below the Enterprise plan, nothing runs on its own.
+
+## What I'd check this week
+
+If you run a small company with nobody on security, this list takes about an hour:
+
+1. **Check every table for row-level security.** In Supabase, open the Security Advisor, or run this in the SQL editor:
+
+   ```sql
+   select schemaname, tablename
+   from pg_tables
+   where schemaname = 'public' and not rowsecurity;
+   ```
+
+   Every row it returns is a table in the schema your API exposes with no row-level security on it. Write the policies your app needs before you switch it on: with row-level security on and no policies, the public key can&rsquo;t read that table at all, and the part of your app that relied on it breaks.
+
+2. **Search your public repositories for keys.** `gh search code --owner <your-org> --filename .env` is where I'd start, as in [my GitHub post](/blogs/the-github-alert-i-needed-was-a-file-name). Then turn on push protection, which is free on public repositories.
+
+3. **List your AWS access keys and when each was last used.** `aws iam list-access-keys --user-name <user>`, then `aws iam get-access-key-last-used --access-key-id <key-id>` for each one. A key nobody recognises is a question you want answered today.
+
+4. **Send alerts somewhere a person reads.** A Slack channel nobody mutes beats a dashboard nobody opens.
+
+Jutsu's [startup security checklist](https://jutsu.ai/blog/startup-cybersecurity-checklist) goes further, stage by stage, and [the AWS guide on the Jutsu blog](https://jutsu.ai/blog/how-to-monitor-aws-security-without-a-soc-team) covers what to do in the first hour after a key leaks.
+
+## The verdict
+
+Companies like this one don't skip security because they don't care. They skip it because a security team costs more than they have, and for a while nothing bad happens. That's how it usually goes.
+
+What I'd tell any founder in that spot is that the choice was never between paying for security and not paying. It's between paying a little to see what's happening and paying a lot later to find out. If that's where your company is, [Jutsu's page for startups](https://jutsu.ai/solutions/cybersecurity-for-startups) says what it watches, and the [free plan](https://jutsu.ai/free) covers five assets with no card.
+
+Not being able to afford security doesn't make it free. It just moves the bill to a worse day.
+
+---
+
+_A note on sources: the startup in this post is a composite, and its $100,000 to $200,000 is part of the story, not a measured figure. The small-business loss median is quoted from [Verizon&rsquo;s 2026 Breach Impact Study](https://www.verizon.com/business/resources/reports/2026-breach-impact-study-dbir.pdf). The five-minute figure is from [Unit 42](https://unit42.paloaltonetworks.com/malicious-operations-of-exposed-iam-keys-cryptojacking/), and the Lovable numbers from [Matt Palmer&rsquo;s statement on CVE-2025-48757](https://mattpalmer.io/posts/statement-on-CVE-2025-48757/) (May 29, 2025). The wage is from the [US Bureau of Labor Statistics](https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm); the 4.2 analysts and the $542,556 are my arithmetic. How row-level security protects a Supabase table is from [Supabase&rsquo;s documentation](https://supabase.com/docs/guides/database/postgres/row-level-security). Jutsu&rsquo;s rules and limits are from its code, and its prices from [its pricing page](https://jutsu.ai/pricing), as of December 4, 2026. The screenshots are from Jutsu&rsquo;s Demo Sandbox, which runs on simulated data. Everything written as &ldquo;I&rsquo;d&rdquo; or &ldquo;I think&rdquo; is my opinion._
