@@ -1,0 +1,163 @@
+---
+title: "The SOC 2 report the buyer asked for was 263 days away"
+description: A composite story of a small startup whose first enterprise deal stalled in a security review, why nobody catches up on SOC 2 in a week, which compliance a startup actually needs, and what I'd do before anyone asks.
+date: 2026-12-06
+tags: [Security, Compliance, SOC 2, Startups, Jutsu]
+draft: false
+cover: 263-days.webp
+coverStyle: big-number
+---
+
+import Image from "next/image";
+import cover from "./the-soc-2-report-was-263-days-away/263-days.webp";
+import timeline from "./the-soc-2-report-was-263-days-away/timeline.webp";
+import questionnaire from "./the-soc-2-report-was-263-days-away/questionnaire.webp";
+import overview from "./the-soc-2-report-was-263-days-away/overview.webp";
+import { AtAGlance, AuditTimelineChart } from "@/content/charts/the-soc-2-report-was-263-days-away";
+
+<figure>
+  <Image
+    src={cover}
+    alt="A blue cover with the words: The SOC 2 report the buyer asked for was 263 days away. Below, 117 days to get ready, plus a 90-day observation window, plus 56 days of audit and report, a first SOC 2 Type 2 on Jutsu's default plan. The number 263 is set very large on the right."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>263 days is Jutsu&rsquo;s default plan for a first SOC 2 Type 2. Your auditor and your pace decide the real one.</figcaption>
+</figure>
+
+In October I wrote [a step-by-step guide to setting up SOC 2 and ISO 27001 in Jutsu](/blogs/how-to-set-up-soc-2-and-iso-27001-in-jutsu). That guide starts after a company has decided to get compliant. This post is about the email that makes them decide.
+
+**The startup in it is a composite, not one company.** I've put together what keeps happening to small B2B startups and told it as one story, because it nearly always goes the same way. Every number about the outside world has a source, and what I say about Jutsu is checked against its code.
+
+<AtAGlance />
+
+## The email
+
+Picture a software startup with eight people and its first enterprise customer close to signing. The champion inside the buyer loves the product. The pilot went well. Legal has the contract.
+
+Then procurement sends two things. A request for the startup's SOC 2 report, and a security questionnaire as a spreadsheet.
+
+The questionnaire is the easy part to underestimate. A standard one, the Cloud Security Alliance's CAIQ, [has 283 questions](https://cloudsecurityalliance.org/blog/2026/02/19/ccm-v4-1-transition-timeline) in its current version. Buyers often send their own, or one built on Shared Assessments' SIG, whose [Lite version has 128](https://sharedassessments.org/blog/2025-sig/). The CTO blocks out a week. It takes two.
+
+Most answers are fine. MFA, yes. Encryption at rest, yes. Some are honest and uncomfortable: "Do you review access quarterly?" Not yet. "Describe how you detect and respond to security incidents." We'd notice. "Provide your most recent SOC 2 Type 2 report." We don't have one.
+
+## Why you can't catch up in a week
+
+The founder's first instinct is to go and get the report. That's when the arithmetic arrives.
+
+A SOC 2 report comes from a CPA firm, against the AICPA's Trust Services Criteria. A Type 1 report says whether the controls were "suitably designed as of a point in time." A Type 2 says whether they "operated effectively throughout the period of time" the report covers. That's the one buyers usually mean, and the period is the catch. The AICPA doesn't set a minimum, but its guide says that for a window of less than two months, the auditor may conclude "it is unlikely that sufficient appropriate evidence can be obtained" ([SOC 2 Guide](https://assets.ctfassets.net/rb9cdnjh59cm/2paxzm46AxmwDDSZGkdtFS/c01813c67d26de154898653c121a92ea/AAGSOP22E.pdf), 2022). In practice the window runs [three to twelve months](https://www.a-lign.com/articles/what-is-soc-2-complete-guide).
+
+And the window can't start until there's something to observe: policies in force, controls running, people trained. Jutsu's default plan for a first Type 2 adds it up like this.
+
+<AuditTimelineChart />
+
+263 days. You can make parts of that faster. You can't make the window happen before it happens, and you can't backdate evidence.
+
+The buyer is reasonable about it. A security review on average [takes 3.1 weeks](https://www.prnewswire.com/news-releases/conveyor-raises-20m-series-b-to-lead-the-agentic-ai-race-in-customer-trust-automation-for-security-reviews-and-rfps-302479538.html), according to Conveyor's survey, and it contributes to deal delays for 52% of sales teams. In this story the buyer says what buyers say: come back when you have a report, or a date for one. The contract moves to next year's budget.
+
+## Why the buyer asks at all
+
+It's tempting to read the security review as paperwork. It isn't, quite. In Verizon's 2026 Data Breach Investigations Report, breaches with a third party involved [reached 48% of the total](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds), up 60% in a year. Buyers have learned that their suppliers are a way in.
+
+Some are required to ask. In the EU, companies covered by NIS2 must manage "supply chain security, including security-related aspects concerning the relationships between each entity and its direct suppliers" ([Article 21](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022L2555)). If your customer is one of them, their questionnaire is their homework, and you're part of it.
+
+## Which compliance a startup actually needs
+
+Not all thirteen frameworks, and probably not a framework at all until someone asks. Start with who's asking:
+
+- **US companies buying your software** usually ask for SOC 2.
+- **Buyers in Europe and other international markets** often ask for ISO 27001, which an independent certification body certifies. ISO itself [doesn't certify anyone](https://committee.iso.org/sites/tc309/home/projects/published/iso-37001-anti-bribery-managemen/faqs-on-iso-37001.html).
+- **If you serve people in the EU**, GDPR can apply even when you're not in the EU ([Article 3(2)](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679)). That one is a question for a lawyer, not a tool.
+- **Health data, card payments, government buyers** each bring their own: HIPAA, PCI DSS, Cyber Essentials in the UK, the Essential Eight in Australia.
+
+Jutsu has a page that lays this out [by buyer and region, with the official source for each](https://jutsu.ai/solutions/compliance-for-startups). The good news is that frameworks overlap a lot. MFA for everyone counts toward SOC 2 and ISO 27001 at once, and so do logging, access reviews and incident response.
+
+## What it costs
+
+The bill has three lines: the auditor, a tool, and your team's time.
+
+The auditor is the one you can't skip. A-LIGN, an audit firm, says a SOC 2 audit [typically ranges from $20,000 to $150,000 or more](https://www.a-lign.com/articles/what-is-soc-2-complete-guide), and smaller companies sit at the low end of that.
+
+For the tool, Vendr's buyer data puts the median Vanta contract at [$21,000 a year](https://www.vendr.com/marketplace/vanta), from 386 purchases, and the median Drata contract at [$24,869](https://www.vendr.com/marketplace/drata). That's the software; the audit is billed on top. Jutsu's Startup plan is $299 a month, billed annually, and includes compliance alongside the monitoring. The [SOC 2 cost guide](https://jutsu.ai/blog/soc-2-cost-guide-2026-audit-fees-hidden-costs-startup-budget) on the Jutsu blog goes through each line.
+
+The third line is the one founders forget: a CTO who spends two weeks on a spreadsheet isn't building the product.
+
+## What I'd do before anyone asks
+
+If you sell to businesses and nobody has asked yet, they will. This is the order I'd go in:
+
+1. **Find out who's going to ask.** Look at the customers you're chasing, and pick the framework they'll want. For most US B2B startups that's SOC 2.
+2. **Turn on the boring controls now.** MFA everywhere, audit logging in every region, encryption at rest, a password manager, offboarding that actually removes access. Most of a questionnaire's easy "yes" answers come from these.
+3. **Write the policies you follow, not the ones you wish you followed.** An auditor tests the policy you wrote against what you did.
+4. **Start watching.** SOC 2's CC7 criteria are about detecting and responding to security events. A Type 2 auditor will want to see that work across the whole window, so it has to be running before the window starts.
+5. **Fill in a standard questionnaire once.** Whistic's survey found that [74% of companies accept](https://6236605.fs1.hubspotusercontent-na1.net/hubfs/6236605/2025_Impact_Report.pdf) a previously completed standard such as SIG or CAIQ instead of their own. Keep it current.
+6. **Pick the auditor early and agree the window.** If a deal needs something sooner, a Type 1 is quicker: 173 days on the same default plan, against 263.
+7. **Be honest in the meantime.** "SOC 2 Type 2 in progress, window starts in March" with a trust page behind it is a much better answer than a guess.
+
+## Where Jutsu fits
+
+Full disclosure, as always: I'm the lead engineer at [Jutsu](/projects/jutsu-ai). Here's what its Compliance module does, checked against the code:
+
+- It asks 15 setup questions, then drafts the policies your frameworks need from its templates, tailored to your answers: 32 for SOC 2. A person finishes, approves and publishes each one, and by default the approver can't be the author.
+- It maps 184 shared controls to 724 requirements across 13 frameworks, so one piece of work counts everywhere it applies.
+- It runs 167 read-only checks every day across 11 cloud, code and SaaS services, and checks four settings every hour on the employee computers you enroll: disk encryption, antivirus, password length and screen lock.
+- Because Jutsu is a security monitoring product first, the CC7 work is already running: alerts, investigations and responses are recorded as they happen, and resolved incidents are copied into the incident-review evidence task.
+- For questionnaires, Jutsu AI drafts each answer with citations to your own published policies and documents. If it can't cite something, the answer comes back as "not found", and a person accepts every answer before anything is exported.
+- Your auditor gets access scoped to the frameworks and dates you choose, sees only accepted content, and can raise findings.
+
+The audit timeline in the chart above is a screen in the product. Here it is in Jutsu's Demo Sandbox, with the nine phases running from a November start to a report at the end of July:
+
+<figure>
+  <Image
+    src={timeline}
+    alt="Jutsu's audit timeline for a SOC 2 Type 2 audit in its Demo Sandbox: phase 1 of 9, running from November 7 to July 27. The phases are set the scope and the observation window, publish the policies (32 of 32 in force), put the controls in place (49 of 72 evidence tasks closed), bring everyone up to date (0 of 6 people), readiness check, observation period from March 4 to June 1, auditor fieldwork, close the findings, and receive the report."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>
+    A SOC 2 Type 2 audit timeline in Jutsu&rsquo;s Demo Sandbox, which runs on simulated data. The observation period
+    alone is phase 6 of 9.
+  </figcaption>
+</figure>
+
+And here's the part of the story that eats the CTO's two weeks, done the other way: a vendor security review with every answer approved by a person and saved for the next questionnaire.
+
+<figure>
+  <Image
+    src={questionnaire}
+    alt="A security questionnaire in Jutsu's Demo Sandbox: the Northwind Retail vendor security review, approved by Alex Morgan and ready to export. The answers cover multi-factor authentication, encryption at rest and in transit, the incident response plan, and notifying the customer within 72 hours of a confirmed incident. Each answer is marked Approved and Saved for reuse."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>
+    An approved vendor security review in Jutsu&rsquo;s Demo Sandbox (simulated company, simulated answers).
+  </figcaption>
+</figure>
+
+What it doesn't do matters as much. It isn't an auditor: the report comes from a CPA firm, and a certificate from a certification body. It doesn't give legal advice. Its readiness score measures work finished, not requirements proven, and the screen says how it's measured:
+
+<figure>
+  <Image
+    src={overview}
+    alt="Jutsu's compliance overview in its Demo Sandbox: Your compliance program is 63% done, the average of policies, evidence, documents and people across every framework. 16 things need you, 1 due this week. Next up: set the scope and the observation window for the SOC 2 Type 2 audit, fix finding F-1 about access reviews for the customer portal, and check backups ran and are protected."
+    sizes="(min-width: 768px) 768px, 100vw"
+    placeholder="blur"
+  />
+  <figcaption>The compliance overview in Jutsu&rsquo;s Demo Sandbox (simulated data). 63% done is work finished, not an audit result.</figcaption>
+</figure>
+
+And plenty of the work stays with people: 60 of its 107 recurring evidence tasks have no automation at all, because signing a policy or running an access review is a person's job.
+
+Compliance comes with every paid Jutsu plan, all 13 frameworks included. The Free plan doesn't include it.
+
+## The verdict
+
+The startup in this story didn't lose the deal because it was insecure. It lost the deal because it couldn't prove anything, and proof takes time it didn't have.
+
+That's the thing about compliance I'd tell any founder selling to businesses. The report is a record of months of work. You can't produce months in a week. You can only start the clock.
+
+Start it before the email arrives.
+
+---
+
+_A note on sources: the startup in this post is a composite, not one company. The SOC 2 definitions and the two-month passage are quoted from the [AICPA's SOC 2 Guide](https://assets.ctfassets.net/rb9cdnjh59cm/2paxzm46AxmwDDSZGkdtFS/c01813c67d26de154898653c121a92ea/AAGSOP22E.pdf) (2022 edition). The 3–12 month window and the audit fee range are [A-LIGN's](https://www.a-lign.com/articles/what-is-soc-2-complete-guide). Questionnaire sizes are from the [Cloud Security Alliance](https://cloudsecurityalliance.org/blog/2026/02/19/ccm-v4-1-transition-timeline) and [Shared Assessments](https://sharedassessments.org/blog/2025-sig/). The review time is from [Conveyor's announcement](https://www.prnewswire.com/news-releases/conveyor-raises-20m-series-b-to-lead-the-agentic-ai-race-in-customer-trust-automation-for-security-reviews-and-rfps-302479538.html) of its own survey, whose method isn't published. The 74% is from [Whistic's 2025 report](https://6236605.fs1.hubspotusercontent-na1.net/hubfs/6236605/2025_Impact_Report.pdf), whose respondents work at large companies. The third-party figure is [Verizon's](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds), and the platform prices are [Vendr's](https://www.vendr.com/marketplace/vanta) buyer data. The 263 and 173 days are Jutsu's default audit plans, and every Jutsu number is from its code and [pricing page](https://jutsu.ai/pricing). Everything was read on December 6, 2026. Everything written as &ldquo;I&rsquo;d&rdquo; or &ldquo;I think&rdquo; is my opinion._
